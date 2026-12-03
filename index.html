@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Snap — Christmas Digital Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon">🎄</span>
+      <div>
+        <h1>North Pole Snap</h1>
+        <p class="subtitle">Christmas Digital Photobooth &amp; Strip Studio</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="soundToggleBtn" class="pill-btn" title="Toggle Sound Effects">🔔 Sound: ON</button>
+      <button id="snowToggleBtn" class="pill-btn active" title="Toggle Falling Snow">❄️ Snow: ON</button>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <section class="booth-panel card">
+      <div class="panel-header">
+        <h2>1. Live Booth &amp; AR Filters</h2>
+        <div class="source-controls">
+          <button id="startCamBtn" class="small-btn primary">📷 Use Webcam</button>
+          <label class="small-btn secondary upload-label">
+            🖼️ Upload Photo
+            <input type="file" id="photoUploadInput" accept="image/*" hidden />
+          </label>
+          <button id="demoModeBtn" class="small-btn ghost">🎅 Demo Portrait</button>
+        </div>
+      </div>
+
+      <div class="viewport-wrapper">
+        <video id="webcamVideo" playsinline autoplay muted hidden></video>
+        <canvas id="boothCanvas" width="640" height="480"></canvas>
+        <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
+        <div id="flashOverlay" class="flash-overlay"></div>
+        <div id="trackingBadge" class="tracking-badge">✨ AR Ready</div>
+      </div>
+
+      <p id="helperTip" class="helper-tip">
+        Tip: If using Demo Portrait or an uploaded image, drag the filter on screen to adjust its position!
+      </p>
+
+      <div class="control-group">
+        <label class="group-label">Christmas Face Filter</label>
+        <div class="chip-grid" id="arFilterGrid">
+          <button class="filter-chip active" data-filter="none">✨ None</button>
+          <button class="filter-chip" data-filter="santa">🎅 Santa Claus</button>
+          <button class="filter-chip" data-filter="rudolph">🦌 Rudolph</button>
+          <button class="filter-chip" data-filter="elf">🧝 North Pole Elf</button>
+          <button class="filter-chip" data-filter="snowqueen">👑 Snow Queen</button>
+          <button class="filter-chip" data-filter="shades">🕶️ Ho-Ho Shades</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="group-label">Film Color Grade</label>
+        <div class="chip-grid" id="toneGrid">
+          <button class="tone-chip active" data-tone="natural">Natural</button>
+          <button class="tone-chip" data-tone="warm">Cozy Cocoa</button>
+          <button class="tone-chip" data-tone="frost">Winter Frost</button>
+          <button class="tone-chip" data-tone="vintage">1998 Retro</button>
+        </div>
+      </div>
+
+      <div class="capture-bar">
+        <div class="slot-count-toggle">
+          <button class="slot-btn active" data-slots="3">3-Photo Strip</button>
+          <button class="slot-btn" data-slots="4">4-Photo Strip</button>
+        </div>
+        <div class="shutter-group">
+          <button id="snapSingleBtn" class="action-btn secondary">📸 Snap Next Slot</button>
+          <button id="burstBtn" class="action-btn primary">✨ Auto-Burst Strip</button>
+          <button id="clearStripBtn" class="action-btn danger" title="Reset all photos">🗑️ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip-panel card">
+      <div class="panel-header">
+        <h2>2. Photo Strip &amp; Border Studio</h2>
+        <button id="downloadStripBtn" class="small-btn primary">⬇️ Download PNG</button>
+      </div>
+
+      <div class="strip-workspace">
+        <div class="strip-preview-container">
+          <canvas id="stripCanvas" width="380" height="1060"></canvas>
+          <div id="slotRetakeControls" class="slot-retake-bar"></div>
+        </div>
+
+        <div class="strip-controls">
+          <div class="control-group">
+            <label class="group-label">Strip Paper Theme</label>
+            <div class="swatch-grid" id="paperThemeGrid">
+              <button class="swatch-btn active" data-theme="cream">Classic Cream</button>
+              <button class="swatch-btn" data-theme="candycane">Candy Cane</button>
+              <button class="swatch-btn" data-theme="evergreen">Evergreen</button>
+              <button class="swatch-btn" data-theme="festivered">Festive Red</button>
+              <button class="swatch-btn" data-theme="kraft">Kraft Paper</button>
+              <button class="swatch-btn" data-theme="starry">Starry Night</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-label">Decorative Edge Border</label>
+            <div class="swatch-grid" id="borderStyleGrid">
+              <button class="border-btn active" data-border="lights">💡 Fairy Lights</button>
+              <button class="border-btn" data-border="holly">🌿 Holly &amp; Berries</button>
+              <button class="border-btn" data-border="gold">✨ Gold Filigree</button>
+              <button class="border-btn" data-border="snowflakes">❄️ Frosted Flakes</button>
+              <button class="border-btn" data-border="gingerbread">🍪 Cookie &amp; Candy</button>
+              <button class="border-btn" data-border="minimal">🎀 Clean Classic</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-label">Add Strip Stickers (Click to Stamp)</label>
+            <div class="sticker-palette" id="stickerPalette">
+              <button class="sticker-btn" data-sticker="🎄">🎄</button>
+              <button class="sticker-btn" data-sticker="🎅">🎅</button>
+              <button class="sticker-btn" data-sticker="⛄">⛄</button>
+              <button class="sticker-btn" data-sticker="🦌">🦌</button>
+              <button class="sticker-btn" data-sticker="🎁">🎁</button>
+              <button class="sticker-btn" data-sticker="🔔">🔔</button>
+              <button class="sticker-btn" data-sticker="❄️">❄️</button>
+              <button class="sticker-btn" data-sticker="✨">✨</button>
+              <button id="undoStickerBtn" class="small-btn ghost">↩️ Undo Sticker</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-label" for="stripCaptionInput">Strip Footer Caption</label>
+            <input type="text" id="stripCaptionInput" class="text-input" value="Merry Christmas 2026 🎄" maxlength="34" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="showDateCheckbox" checked />
+              <span>Include Date Stamp on Strip</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>North Pole Snap • Client-Side AR Photobooth • No photos leave your browser</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
