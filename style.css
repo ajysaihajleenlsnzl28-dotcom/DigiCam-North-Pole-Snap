@@ -481,16 +481,18 @@ body {
 }
 .floating-credit {
   position: fixed;
-  right: 16px;
+  left: 50%;
   bottom: 14px;
+  transform: translateX(-50%);
   z-index: 999;
-  padding: 0.42rem 0.85rem;
+  padding: 0.42rem 0.95rem;
   border-radius: 999px;
   background: rgba(21, 38, 34, 0.9);
   border: 1px solid var(--gold);
   color: var(--gold);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
   pointer-events: none;
